@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e0530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AatM">
+<meta name="application-name" content="Age Against the Machine">
+<title>Age Against the Machine</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg-1: #0e0530;
+  --bg-2: #1a0a4a;
+  --bg-3: #2d0454;
+  --pink: #ff3ec9;
+  --pink-2: #ff85dc;
+  --pink-deep: #c421a0;
+  --cyan: #00f0ff;
+  --cyan-2: #66f8ff;
+  --cyan-deep: #0096b8;
+  --silver-1: #f0f4ff;
+  --silver-2: #c4d0f5;
+  --silver-3: #6a7aa8;
+  --text: #fff;
+  --dark: #0a0420;
+  --danger: #ff3366;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+  color: var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 62, 201, 0.28), transparent 38%),
+    radial-gradient(circle at 85% 85%, rgba(0, 240, 255, 0.22), transparent 38%),
+    radial-gradient(circle at 50% 50%, rgba(196, 33, 160, 0.08), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  height: 100dvh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  padding: 28px 22px max(28px, env(safe-area-inset-bottom)) 22px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition: opacity 0.45s cubic-bezier(.2,.7,.3,1), transform 0.45s cubic-bezier(.2,.7,.3,1);
+  pointer-events: none;
+  overflow-y: auto;
+}
+
+.screen.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+h1, h2 { font-weight: 900; letter-spacing: -1.5px; line-height: 1; }
+h1 { font-size: 56px; }
+h2 { font-size: 36px; }
+
+.subtitle {
+  font-size: 17px;
+  margin-top: 14px;
+  opacity: 0.85;
+  line-height: 1.45;
+}
+
+button {
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 18px;
+  padding: 18px 24px;
+  border-radius: 100px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.12) 100%),
+    linear-gradient(180deg, var(--pink-2) 0%, var(--pink) 50%, var(--pink-deep) 100%);
+  color: white;
+  text-shadow: 0 1px 2px rgba(60, 0, 50, 0.4);
+  cursor: pointer;
+  width: 100%;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.7),
+    inset 0 -3px 6px rgba(0,0,0,0.18),
+    0 6px 0 rgba(40, 0, 60, 0.55),
+    0 10px 30px rgba(255, 62, 201, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  position: relative;
+}
+
+button:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.7),
+    inset 0 -3px 6px rgba(0,0,0,0.18),
+    0 2px 0 rgba(40, 0, 60, 0.55),
+    0 4px 16px rgba(255, 62, 201, 0.4);
+}
+
+button.secondary {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.1) 100%),
+    linear-gradient(180deg, var(--silver-1) 0%, var(--silver-2) 50%, var(--silver-3) 100%);
+  color: var(--dark);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.85),
+    inset 0 -3px 6px rgba(0,0,0,0.12),
+    0 6px 0 rgba(20, 20, 60, 0.5),
+    0 8px 24px rgba(0, 240, 255, 0.3);
+}
+
+button.cyan {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.1) 100%),
+    linear-gradient(180deg, var(--cyan-2) 0%, var(--cyan) 50%, var(--cyan-deep) 100%);
+  color: var(--dark);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.85),
+    inset 0 -3px 6px rgba(0,0,0,0.12),
+    0 6px 0 rgba(0, 60, 80, 0.5),
+    0 8px 24px rgba(0, 240, 255, 0.4);
+}
+
+button.ghost {
+  background: transparent;
+  color: white;
+  box-shadow: none;
+  border: none;
+  font-size: 14px;
+  padding: 12px;
+  text-shadow: none;
+  letter-spacing: 0.5px;
+  opacity: 0.7;
+}
+
+input {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 16px 20px;
+  border-radius: 100px;
+  border: 2px solid rgba(255,255,255,0.3);
+  background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  color: white;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    0 4px 20px rgba(0,0,0,0.2);
+}
+
+input:focus {
+  border-color: var(--cyan);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    0 0 0 3px rgba(0, 240, 255, 0.3),
+    0 4px 20px rgba(0, 240, 255, 0.3);
+  background: rgba(255,255,255,0.12);
+}
+input::placeholder { color: rgba(255,255,255,0.45); font-weight: 500; }
+input.shake { animation: shake 0.4s; border-color: var(--danger) !important; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+@keyframes holoShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+/* MUTE TOGGLE */
+.mute-toggle {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  font-size: 16px;
+  z-index: 200;
+  text-transform: none;
+  letter-spacing: 0;
+  text-shadow: none;
+  font-weight: normal;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mute-toggle:active { transform: scale(0.92); box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
+
+/* Sparkle decorations */
+.sparkle {
+  position: absolute;
+  pointer-events: none;
+  font-size: 22px;
+  opacity: 0.7;
+  animation: twinkle 3s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 0.9; transform: scale(1.1) rotate(180deg); }
+}
+
+/* INTRO */
+#intro { justify-content: space-between; align-items: center; text-align: center; position: relative; }
+#intro .intro-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 0;
+}
+#intro .logo { text-align: center; line-height: 0.95; margin-bottom: 8px; }
+#intro .line1 {
+  display: block;
+  font-size: 88px;
+  font-weight: 900;
+  letter-spacing: -5px;
+  background: linear-gradient(180deg, #fff 0%, #d8e0ff 35%, #6a7aa8 50%, #d8e0ff 65%, #fff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 240, 255, 0.5));
+}
+#intro .line2 {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--cyan);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  margin: 4px 0;
+  text-shadow: 0 0 24px var(--cyan), 0 0 8px var(--cyan);
+}
+#intro .line3 {
+  display: block;
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--pink-2) 0%, var(--pink) 50%, var(--pink-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(255, 62, 201, 0.55));
+}
+#intro .subtitle { max-width: 320px; margin-top: 24px; font-size: 17px; }
+#intro #introButtons { margin-top: 44px; max-width: 340px; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+#intro .footer { font-size: 11px; opacity: 0.5; letter-spacing: 1px; text-transform: uppercase; padding-top: 16px; padding-bottom: 4px; }
+#intro .sp1 { top: 12%; left: 14%; animation-delay: 0s; }
+#intro .sp2 { top: 18%; right: 10%; animation-delay: 0.7s; font-size: 16px; }
+#intro .sp3 { bottom: 32%; left: 8%; animation-delay: 1.4s; font-size: 18px; }
+#intro .sp4 { bottom: 22%; right: 12%; animation-delay: 2.1s; }
+
+/* NAMES */
+#names .header { margin-bottom: 8px; }
+#names .header h1 { background: linear-gradient(180deg, #fff, #c4d0f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#names .player-list { margin: 20px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+.player-row { display: flex; gap: 8px; align-items: center; animation: slideIn 0.3s ease; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.player-row .num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(180deg, var(--silver-1), var(--silver-2));
+  color: var(--dark);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(0, 240, 255, 0.2);
+  border: 1px solid rgba(255,255,255,0.5);
+}
+.player-row input { flex: 1; }
+.remove-btn {
+  width: 44px; height: 56px; padding: 0;
+  background: rgba(255,255,255,0.08); color: white;
+  box-shadow: none; font-size: 24px;
+  border-radius: 14px; line-height: 1;
+  text-transform: none; letter-spacing: 0;
+  flex-shrink: 0;
+  text-shadow: none;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.remove-btn:active { transform: translateY(2px); box-shadow: none; }
+#names .add-btn {
+  background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
+  color: white;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 0 rgba(0,0,0,0.15);
+  margin-top: 4px;
+  font-size: 14px;
+  border: 2px dashed rgba(0, 240, 255, 0.4);
+  text-shadow: none;
+}
+#names .footer { margin-top: auto; padding-top: 24px; }
+
+/* TARGET */
+#target { justify-content: space-between; }
+.round-badge {
+  align-self: flex-start;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(180deg, var(--silver-1), var(--silver-2));
+  color: var(--dark);
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    0 0 16px rgba(0, 240, 255, 0.3);
+}
+#target .center { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#target .emoji { font-size: 92px; margin-bottom: 20px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(255, 62, 201, 0.5)); }
+#target h1 { background: linear-gradient(180deg, #fff, #c4d0f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+/* GUESS */
+#guess { justify-content: space-between; }
+.progress-dots { display: flex; gap: 10px; justify-content: center; padding: 12px 0 24px; flex-wrap: wrap; }
+.dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  transition: all 0.3s ease;
+}
+.dot.done { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.dot.current { background: var(--pink); transform: scale(1.5); box-shadow: 0 0 20px var(--pink); }
+#guess .center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+#guess .name-pill {
+  align-self: center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  padding: 6px 18px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 0 16px rgba(0, 240, 255, 0.3);
+}
+#guess h2 { text-align: center; margin-top: 8px; }
+#guess .subtitle { text-align: center; }
+#guess input.age {
+  font-size: 56px;
+  text-align: center;
+  font-weight: 900;
+  padding: 24px;
+  letter-spacing: -2px;
+  margin-top: 8px;
+  border-radius: 28px;
+}
+
+/* APPROACH */
+#approach { justify-content: space-between; text-align: center; }
+#approach .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; }
+#approach .label { font-size: 14px; opacity: 0.8; letter-spacing: 2px; text-transform: uppercase; }
+#approach .chosen {
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--pink-2) 0%, var(--cyan) 50%, var(--pink) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pop 0.6s cubic-bezier(.3,1.5,.5,1), holoShift 4s ease-in-out infinite;
+  word-break: break-word;
+  max-width: 100%;
+  filter: drop-shadow(0 0 20px rgba(255, 62, 201, 0.4));
+}
+#approach .emoji { font-size: 76px; animation: wiggle 0.8s ease-in-out infinite; }
+#approach .subtitle { max-width: 320px; }
+
+/* REAL AGE */
+#realAge { justify-content: space-between; }
+#realAge .center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+#realAge h2 { text-align: center; background: linear-gradient(180deg, #fff, var(--silver-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#realAge .subtitle { text-align: center; }
+#realAge input.age {
+  font-size: 56px;
+  text-align: center;
+  font-weight: 900;
+  padding: 24px;
+  letter-spacing: -2px;
+  border-radius: 28px;
+}
+
+/* REVEAL */
+#reveal { justify-content: space-between; }
+#reveal .age-reveal { text-align: center; padding: 16px 0 24px; position: relative; }
+#reveal .age-label {
+  font-size: 11px;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+  color: var(--cyan);
+}
+#reveal .age-num {
+  font-size: 144px;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -6px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 50%, var(--pink) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pop 0.7s cubic-bezier(.3,1.5,.5,1), holoShift 4s ease-in-out infinite;
+  filter: drop-shadow(0 4px 20px rgba(255, 62, 201, 0.4));
+}
+.guesses-list { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 4px 2px; }
+.guess-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  font-weight: 700;
+  animation: slideUp 0.4s ease backwards;
+}
+.guess-row.winner {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  background-size: 200% 200%;
+  border-color: rgba(255,255,255,0.6);
+  color: var(--dark);
+  transform: scale(1.02);
+  box-shadow: 0 8px 28px rgba(255,62,201,0.4), inset 0 1px 0 rgba(255,255,255,0.6);
+  animation: slideUp 0.4s ease backwards, holoShift 5s ease-in-out infinite;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+}
+.guess-row .name { font-size: 17px; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guess-row .info { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.guess-row:not(.winner) .info { opacity: 0.7; }
+.guess-row .diff {
+  font-weight: 900;
+  background: rgba(0,0,0,0.25);
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 13px;
+}
+.guess-row.winner .diff { background: rgba(0,0,0,0.18); }
+#reveal .points-toast {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.8;
+  margin: 8px 0 16px;
+  letter-spacing: 0.5px;
+}
+
+/* SCOREBOARD */
+#scoreboard h2 { margin-bottom: 4px; background: linear-gradient(180deg, #fff, var(--silver-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#scoreboard .round-info { font-size: 13px; opacity: 0.7; margin-bottom: 16px; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); }
+#scoreboard .scores { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 4px 2px; }
+.score-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  animation: slideUp 0.4s ease backwards;
+}
+.score-row.first {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  background-size: 200% 200%;
+  border-color: rgba(255,255,255,0.7);
+  color: var(--dark);
+  box-shadow: 0 8px 28px rgba(255, 62, 201, 0.4), inset 0 1px 0 rgba(255,255,255,0.6);
+  animation: slideUp 0.4s ease backwards, holoShift 5s ease-in-out infinite;
+}
+.score-row .rank { font-weight: 900; font-size: 22px; min-width: 44px; }
+.score-row .name {
+  flex: 1; font-weight: 800; font-size: 18px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 8px;
+}
+.score-row .streak {
+  font-weight: 800;
+  font-size: 13px;
+  margin-left: 4px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+.score-row .pts { font-weight: 900; font-size: 26px; letter-spacing: -1px; }
+.score-row .pts small { font-size: 13px; opacity: 0.7; margin-left: 4px; letter-spacing: 0; }
+#scoreboard .actions { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; }
+
+/* AGED SPLASH */
+#agedSplash {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: radial-gradient(circle at center, #2a0a4a 0%, #0a0014 100%);
+  overflow: hidden;
+}
+#agedSplash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  animation: flash 0.5s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+#agedSplash .stinger { font-weight: 900; letter-spacing: -3px; line-height: 0.9; text-transform: uppercase; position: relative; z-index: 2; }
+#agedSplash .you, #agedSplash .got, #agedSplash .aged {
+  display: block;
+  animation: stingerIn 0.6s cubic-bezier(.3,1.6,.4,1) backwards;
+}
+#agedSplash .you { font-size: 56px; color: white; animation-delay: 0.05s; }
+#agedSplash .got { font-size: 56px; color: white; animation-delay: 0.18s; }
+#agedSplash .aged {
+  font-size: 120px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 50%, var(--pink) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: stingerIn 0.7s cubic-bezier(.2,1.8,.4,1) 0.32s backwards, holoShift 3s ease-in-out infinite 1s;
+  letter-spacing: -6px;
+  filter: drop-shadow(0 0 30px rgba(255, 62, 201, 0.5));
+}
+@keyframes stingerIn {
+  0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+#agedSplash .skull {
+  position: absolute;
+  font-size: 60px;
+  opacity: 0.18;
+  animation: floatBg 4s ease-in-out infinite;
+}
+#agedSplash .skull.s1 { top: 10%; left: 10%; animation-delay: 0s; }
+#agedSplash .skull.s2 { top: 18%; right: 12%; animation-delay: 0.7s; transform: rotate(15deg); }
+#agedSplash .skull.s3 { bottom: 14%; left: 16%; animation-delay: 1.4s; transform: rotate(-12deg); }
+#agedSplash .skull.s4 { bottom: 10%; right: 10%; animation-delay: 2.1s; }
+@keyframes floatBg {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* HALL OF SHAME */
+#hallOfShame .header { margin-bottom: 14px; }
+#hallOfShame .header h2 {
+  margin-top: 14px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(255, 62, 201, 0.3));
+}
+#hallOfShame .shame-list { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 4px 2px 8px; margin-bottom: 16px; }
+.shame-hero {
+  position: relative;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 62, 201, 0.2), transparent 60%), rgba(0,0,0,0.3);
+  border: 2px solid rgba(255, 62, 201, 0.4);
+  border-radius: 24px;
+  padding: 20px 18px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: slideUp 0.5s ease backwards;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(255, 62, 201, 0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.shame-hero .skull-big { font-size: 64px; line-height: 1; filter: drop-shadow(0 0 24px rgba(0, 240, 255, 0.5)); animation: wiggle 1.6s ease-in-out infinite; }
+.shame-hero .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; opacity: 0.7; margin-top: 2px; color: var(--cyan); }
+.shame-hero .name {
+  font-size: 44px; font-weight: 900; line-height: 1; letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 5s ease-in-out infinite;
+  margin-top: 4px;
+  word-break: break-word;
+  max-width: 100%;
+}
+.shame-hero .score { font-size: 18px; font-weight: 800; margin-top: 4px; }
+.shame-hero .score small { opacity: 0.6; font-weight: 700; margin-left: 2px; }
+.shame-hero .miss { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+.shame-hero .roast { margin-top: 10px; font-size: 14px; font-style: italic; opacity: 0.85; padding: 0 8px; line-height: 1.4; }
+
+.rest-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; opacity: 0.55; margin: 14px 4px 2px; color: var(--cyan); }
+
+.shame-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  animation: slideUp 0.4s ease backwards;
+}
+.shame-row .rank { font-weight: 900; font-size: 16px; opacity: 0.6; min-width: 24px; }
+.shame-row .name { flex: 1; font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shame-row .stats { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-shrink: 0; }
+.shame-row .pts { font-weight: 900; font-size: 16px; }
+.shame-row .miss-pill { background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 100px; font-size: 11px; font-weight: 700; opacity: 0.8; }
+
+#hallOfShame .empty { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0.7; gap: 12px; }
+#hallOfShame .empty .emoji { font-size: 64px; }
+
+/* GAME STATS */
+#gameStats .header { margin-bottom: 16px; text-align: center; }
+#gameStats .badge-go {
+  display: inline-block;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  color: var(--dark);
+  padding: 8px 20px;
+  border-radius: 100px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 0 20px rgba(255, 62, 201, 0.3);
+  margin-bottom: 14px;
+}
+#gameStats .header h2 { background: linear-gradient(180deg, #fff, var(--silver-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#gameStats .header .total-rounds { font-size: 13px; opacity: 0.7; margin-top: 8px; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); }
+#gameStats .stats-list { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding: 4px 2px 8px; margin-bottom: 16px; }
+.champion-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 50%),
+    linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  background-size: 200% 200%;
+  border: 2px solid rgba(255,255,255,0.6);
+  border-radius: 26px;
+  padding: 22px 20px;
+  text-align: center;
+  color: var(--dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 12px 36px rgba(255, 62, 201, 0.4), inset 0 1px 0 rgba(255,255,255,0.7);
+  animation: slideUp 0.5s ease backwards, holoShift 6s ease-in-out infinite;
+  overflow: hidden;
+}
+.champion-card .trophy { font-size: 56px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
+.champion-card .label { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; opacity: 0.75; margin-top: 2px; }
+.champion-card .name { font-size: 38px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; margin-top: 4px; text-shadow: 0 1px 0 rgba(255,255,255,0.4); word-break: break-word; max-width: 100%; }
+.champion-card .score { font-size: 16px; font-weight: 800; margin-top: 4px; }
+
+.stat-card {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.4s ease backwards;
+}
+.stat-card .icon { font-size: 30px; line-height: 1; flex-shrink: 0; width: 44px; text-align: center; }
+.stat-card .body { flex: 1; min-width: 0; }
+.stat-card .cat-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; opacity: 0.6; color: var(--cyan); }
+.stat-card .winner-name { font-size: 17px; font-weight: 900; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-card .detail { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+/* ACHIEVEMENT TOASTS */
+#achievementStack {
+  position: fixed;
+  top: max(60px, calc(env(safe-area-inset-top) + 50px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: calc(100% - 32px);
+  max-width: 380px;
+}
+.achievement-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 100px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.1) 100%),
+    linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  background-size: 200% 200%;
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: 0 6px 24px rgba(255, 62, 201, 0.4), inset 0 1px 0 rgba(255,255,255,0.7);
+  color: var(--dark);
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+  animation:
+    achIn 0.5s cubic-bezier(.3,1.6,.4,1) backwards,
+    holoShift 4s ease-in-out infinite,
+    achOut 0.5s ease 4s forwards;
+}
+.ach-emoji { font-size: 26px; line-height: 1; flex-shrink: 0; }
+.ach-body { display: flex; flex-direction: column; min-width: 0; }
+.ach-title { font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1; }
+.ach-name { font-size: 13px; font-weight: 800; line-height: 1.2; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ach-sub { font-size: 10px; opacity: 0.75; font-weight: 700; line-height: 1; margin-top: 1px; }
+
+@keyframes achIn {
+  from { transform: translateY(-80px) scale(0.7); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes achOut {
+  to { transform: translateY(-30px) scale(0.95); opacity: 0; }
+}
+
+/* CONFETTI */
+#confettiHost {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 250;
+}
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  10% { opacity: 1; }
+  100% { transform: translateY(110vh) rotate(900deg); opacity: 0.8; }
+}
+
+/* DARE CARD */
+#dareCard { justify-content: space-between; }
+#dareCard .header-area { text-align: center; padding-top: 8px; }
+#dareCard .penalty-badge {
+  display: inline-block;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 100px;
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,0.5);
+  text-shadow: 0 1px 2px rgba(60,0,40,0.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 0 20px rgba(255, 62, 201, 0.4);
+}
+#dareCard .target-name {
+  margin-top: 14px;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 4s ease-in-out infinite;
+  word-break: break-word;
+}
+#dareCard .pays-the-price {
+  font-size: 13px;
+  opacity: 0.7;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+#dareCard .card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+  perspective: 1000px;
+}
+.dare-card-flip {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 3 / 4;
+  position: relative;
+  animation: cardFlip 0.8s cubic-bezier(.3,1.5,.4,1);
+  transform-style: preserve-3d;
+}
+@keyframes cardFlip {
+  from { transform: rotateY(180deg) scale(0.6); opacity: 0; }
+  to { transform: rotateY(0) scale(1); opacity: 1; }
+}
+.dare-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 50%),
+    linear-gradient(135deg, var(--bg-2) 0%, var(--bg-3) 100%);
+  border: 2px solid rgba(255, 62, 201, 0.5);
+  box-shadow:
+    0 16px 40px rgba(255, 62, 201, 0.3),
+    inset 0 1px 0 rgba(255,255,255,0.3),
+    inset 0 0 60px rgba(0, 240, 255, 0.1);
+  overflow: hidden;
+}
+.dare-card-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+  background-size: 200% 200%;
+  animation: holoShift 5s ease-in-out infinite;
+  pointer-events: none;
+}
+.dare-card-face .card-emoji {
+  font-size: 84px;
+  line-height: 1;
+  filter: drop-shadow(0 0 24px rgba(255, 62, 201, 0.5));
+  position: relative;
+  z-index: 1;
+}
+.dare-card-face .card-text {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.dare-card-face .card-corner {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  text-transform: uppercase;
+}
+.dare-card-face .card-corner.tl { top: 14px; left: 18px; }
+.dare-card-face .card-corner.br { bottom: 14px; right: 18px; transform: rotate(180deg); }
+</style>
+</head>
+<body>
+
+<button id="muteBtn" class="mute-toggle" type="button" aria-label="Toggle sound">🔊</button>
+<div id="confettiHost"></div>
+<div id="achievementStack"></div>
+
+<div id="app">
+
+  <!-- INTRO -->
+  <section id="intro" class="screen active">
+    <div class="sparkle sp1">✦</div>
+    <div class="sparkle sp2">⋆</div>
+    <div class="sparkle sp3">✧</div>
+    <div class="sparkle sp4">✦</div>
+    <div class="intro-center">
+      <div class="logo">
+        <span class="line1">AGE</span>
+        <span class="line2">against</span>
+        <span class="line3">THE MACHINE</span>
+      </div>
+      <p class="subtitle">Guess strangers' ages. Fight with your friends. Lose dignity.</p>
+      <div id="introButtons"></div>
+    </div>
+    <div class="footer">Play responsibly · Or don't</div>
+  </section>
+
+  <!-- NAMES -->
+  <section id="names" class="screen">
+    <div class="header">
+      <h1>Who's<br>playing?</h1>
+      <p class="subtitle">2 to 6 friends. Enemies welcome too.</p>
+    </div>
+    <div id="playerList" class="player-list"></div>
+    <button id="addBtn" class="add-btn" onclick="addPlayer()">+ Add player</button>
+    <div class="footer">
+      <button onclick="confirmNames()">Ready to guess</button>
+    </div>
+  </section>
+
+  <!-- TARGET -->
+  <section id="target" class="screen">
+    <div id="roundBadge" class="round-badge">Round 1</div>
+    <div class="center">
+      <div class="emoji">🎯</div>
+      <h1>Spot a<br>stranger</h1>
+      <p class="subtitle">Someone with an interesting face. Someone mysterious. Someone who can't run fast.</p>
+    </div>
+    <button onclick="targetFound()">Target acquired</button>
+  </section>
+
+  <!-- GUESS -->
+  <section id="guess" class="screen">
+    <div id="progressDots" class="progress-dots"></div>
+    <div class="center">
+      <div class="name-pill">Your turn</div>
+      <h2 id="guesserName">Player</h2>
+      <p class="subtitle">Tap it in. Pass it on. Trust no one.</p>
+      <input id="guessInput" class="age" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="120" placeholder="??" autocomplete="off">
+    </div>
+    <button onclick="submitGuess()">Lock it in &amp; pass</button>
+  </section>
+
+  <!-- APPROACH -->
+  <section id="approach" class="screen">
+    <div class="round-badge">The oracle has spoken</div>
+    <div class="center">
+      <div class="emoji">🫵</div>
+      <div class="label">The chosen one is</div>
+      <div id="approachName" class="chosen">Player</div>
+      <p class="subtitle">Walk over. Smile charmingly. Ask their age. Good luck, champion.</p>
+    </div>
+    <button onclick="showRealAgeScreen()">Mission accomplished</button>
+  </section>
+
+  <!-- REAL AGE -->
+  <section id="realAge" class="screen">
+    <div class="round-badge">Moment of truth</div>
+    <div class="center">
+      <h2>The real<br>age?</h2>
+      <p class="subtitle">What did they confess?</p>
+      <input id="realAgeInput" class="age" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="120" placeholder="??" autocomplete="off">
+    </div>
+    <button onclick="submitRealAge()">REVEAL</button>
+  </section>
+
+  <!-- AGED SPLASH -->
+  <section id="agedSplash" class="screen">
+    <div class="skull s1">💀</div>
+    <div class="skull s2">💀</div>
+    <div class="skull s3">💀</div>
+    <div class="skull s4">💀</div>
+    <div class="stinger">
+      <span class="you">You</span>
+      <span class="got">got</span>
+      <span class="aged">AGED</span>
+    </div>
+  </section>
+
+  <!-- REVEAL -->
+  <section id="reveal" class="screen">
+    <div class="age-reveal">
+      <div class="age-label">Real age</div>
+      <div id="realAgeNum" class="age-num">42</div>
+    </div>
+    <div id="guessesList" class="guesses-list"></div>
+    <div id="pointsToast" class="points-toast"></div>
+    <button onclick="afterReveal()">Continue</button>
+  </section>
+
+  <!-- DARE CARD -->
+  <section id="dareCard" class="screen">
+    <div class="header-area">
+      <div class="penalty-badge">💀 Penalty Card</div>
+      <div id="dareTargetName" class="target-name">Player</div>
+      <div class="pays-the-price">Pays the price</div>
+    </div>
+    <div class="card-body">
+      <div class="dare-card-flip">
+        <div class="dare-card-face">
+          <div class="card-corner tl">DARE</div>
+          <div id="dareEmoji" class="card-emoji">🎴</div>
+          <div id="dareText" class="card-text">…</div>
+          <div class="card-corner br">DARE</div>
+        </div>
+      </div>
+    </div>
+    <button onclick="dareDone()">Got it</button>
+  </section>
+
+  <!-- SCOREBOARD -->
+  <section id="scoreboard" class="screen">
+    <h2>The standings</h2>
+    <div id="roundInfo" class="round-info">After round 1</div>
+    <div id="scoresList" class="scores"></div>
+    <div class="actions">
+      <button onclick="nextRound()">Next round</button>
+      <button class="cyan" onclick="showHallOfShame()">💀 Hall of Shame</button>
+      <button class="secondary" onclick="askEndGame()">End game · See stats</button>
+      <button class="ghost" onclick="askNewGame()">Start new game</button>
+    </div>
+  </section>
+
+  <!-- HALL OF SHAME -->
+  <section id="hallOfShame" class="screen">
+    <div class="header">
+      <div class="round-badge">💀 Hall of Shame</div>
+      <h2>Bottom of<br>the barrel</h2>
+      <p class="subtitle">Where dignity comes to die.</p>
+    </div>
+    <div id="shameList" class="shame-list"></div>
+    <button class="secondary" onclick="showScoreboard()">Back to scoreboard</button>
+  </section>
+
+  <!-- GAME STATS -->
+  <section id="gameStats" class="screen">
+    <div class="header">
+      <div class="badge-go">✦ Game Over ✦</div>
+      <h2>Final stats</h2>
+      <div id="totalRounds" class="total-rounds">— rounds played</div>
+    </div>
+    <div id="statsList" class="stats-list"></div>
+    <div class="actions" style="display:flex;flex-direction:column;gap:10px;">
+      <button onclick="newGameFromStats()">Start new game</button>
+      <button class="secondary" onclick="showScoreboard()">Back to scoreboard</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'aatm_state_v2';
+const MUTE_KEY = 'aatm_muted';
+
+const state = {
+  players: [],
+  round: 1,
+  guesses: [],
+  guessIndex: 0,
+  realAge: null,
+  approacher: null,
+  lastDiffs: [],
+  minDiff: 0,
+  history: [],
+  consecutiveWins: {},
+  consecutiveLosses: {},
+  pendingDare: null,
+  pendingAchievements: [],
+  usedDareIndices: [],
+};
+
+const DARES = [
+  { emoji: '🍻', text: 'Take 3 sips. Your dignity is already gone.' },
+  { emoji: '🍹', text: 'Buy the next round. Or perish.' },
+  { emoji: '🥃', text: "Finish your drink. Champion's timeline." },
+  { emoji: '🥂', text: 'Make a toast to the winner. Loud. Sincere.' },
+  { emoji: '🚫', text: 'No drink for 5 minutes. Suffer in public.' },
+  { emoji: '🔄', text: 'Switch drinks with the person on your left.' },
+  { emoji: '🎤', text: 'Sing one line of a song. Out loud. Right now.' },
+  { emoji: '🎭', text: 'Speak in a fake accent until the next round.' },
+  { emoji: '📵', text: 'Hand over your phone until next round.' },
+  { emoji: '💃', text: 'Do your best dance move. Solo. Center stage.' },
+  { emoji: '🤝', text: "Compliment a stranger's outfit. Mean it." },
+  { emoji: '👋', text: "Wave at someone across the room. Don't break eye contact." },
+  { emoji: '💬', text: 'Strike up a 60-second chat with a stranger.' },
+  { emoji: '🍸', text: 'Ask the bartender for their personal cocktail rec.' },
+  { emoji: '😂', text: 'Tell a joke. If nobody laughs: two sips.' },
+  { emoji: '📖', text: 'Tell the group an embarrassing story. Make it good.' },
+  { emoji: '🎬', text: 'Do an impression of someone in the group.' },
+  { emoji: '🪑', text: 'Switch seats with someone for the next round.' },
+  { emoji: '🤐', text: 'Whisper everything you say until next round.' },
+  { emoji: '🔥', text: 'Reveal your most-used emoji. No edits.' },
+  { emoji: '🗣️', text: 'Get a stranger to teach you a word in another language.' },
+  { emoji: '📸', text: 'Pose like a Greek statue for a group photo.' },
+  { emoji: '🤲', text: 'Hold your drink with the wrong hand until next round.' },
+  { emoji: '🎁', text: 'Give one specific compliment to each player.' },
+  { emoji: '🕺', text: 'Stand up and stretch dramatically. Audible groan included.' },
+];
+
+/* ---- HELPERS ---- */
+function escapeHtml(s) {
+  return String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function go(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (typeof window !== 'undefined' && document.activeElement) document.activeElement.blur();
+  const stack = document.getElementById('achievementStack');
+  if (stack && screenId !== 'reveal') stack.innerHTML = '';
+}
+
+function shake(input) {
+  input.classList.remove('shake');
+  void input.offsetWidth;
+  input.classList.add('shake');
+}
+
+function vibrate(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e) {}
+}
+
+/* ---- AUDIO ---- */
+const audio = {
+  ctx: null,
+  muted: false,
+  init() {
+    if (this.ctx) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) this.ctx = new Ctx();
+    } catch(e) {}
+  },
+  resume() {
+    if (!this.ctx) this.init();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      try { this.ctx.resume(); } catch(e) {}
+    }
+  },
+  setMuted(m) {
+    this.muted = m;
+    try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch(e) {}
+    document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
+  },
+  toggle() {
+    this.setMuted(!this.muted);
+    if (!this.muted) this.resume();
+  },
+  loadMuted() {
+    try {
+      const m = localStorage.getItem(MUTE_KEY) === '1';
+      this.setMuted(m);
+    } catch(e) {}
+  },
+
+  drumroll() {
+    if (this.muted || !this.ctx) return;
+    const ctx = this.ctx;
+    const duration = 1.5;
+    const sr = ctx.sampleRate;
+    const len = Math.floor(sr * duration);
+    const buf = ctx.createBuffer(1, len, sr);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const noise = Math.random() * 2 - 1;
+      const tremolo = 0.55 + 0.45 * Math.sin(2 * Math.PI * 22 * t);
+      let env;
+      if (t < 0.05) env = t / 0.05;
+      else if (t < duration - 0.08) env = Math.min(1, 0.6 + t * 0.6);
+      else env = Math.max(0, (duration - t) / 0.08);
+      data[i] = noise * tremolo * env * 0.35;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 220;
+    filter.Q.value = 1.5;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.7;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  },
+
+  ding() {
+    if (this.muted || !this.ctx) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    [880, 1320, 1760].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.18 / (i + 1), t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 1.3);
+    });
+  },
+
+  sadTrombone() {
+    if (this.muted || !this.ctx) return;
+    const ctx = this.ctx;
+    const notes = [392, 370, 349, 311];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const t = ctx.currentTime + i * 0.18;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.94, t + 0.18);
+      filter.type = 'lowpass';
+      filter.frequency.value = 1500;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    });
+  },
+
+  click() {
+    if (this.muted || !this.ctx) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(440, t + 0.08);
+    gain.gain.setValueAtTime(0.06, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  },
+};
+
+/* ---- CONFETTI ---- */
+function fireConfetti(intensity) {
+  const host = document.getElementById('confettiHost');
+  const colors = ['#ff3ec9', '#00f0ff', '#ffbe0b', '#ffffff', '#ff85dc', '#66f8ff'];
+  const count = intensity || 90;
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    piece.style.animationDuration = (2.4 + Math.random() * 2) + 's';
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    if (Math.random() < 0.3) {
+      piece.style.borderRadius = '50%';
+      piece.style.width = '8px';
+      piece.style.height = '8px';
+    }
+    host.appendChild(piece);
+    setTimeout(() => piece.remove(), 5500);
+  }
+}
+
+/* ---- ACHIEVEMENT TOASTS ---- */
+function displayAchievements(list) {
+  const stack = document.getElementById('achievementStack');
+  stack.innerHTML = '';
+  list.forEach((a, i) => {
+    const toast = document.createElement('div');
+    toast.className = 'achievement-toast';
+    toast.style.animationDelay = `${i * 0.35}s, ${i * 0.35}s, ${4 + i * 0.35}s`;
+    toast.innerHTML = `
+      <div class="ach-emoji">${a.emoji}</div>
+      <div class="ach-body">
+        <div class="ach-title">${a.title}</div>
+        <div class="ach-name">${escapeHtml(a.player)}</div>
+        ${a.subtitle ? `<div class="ach-sub">${a.subtitle}</div>` : ''}
+      </div>
+    `;
+    stack.appendChild(toast);
+  });
+}
+
+/* ---- PERSISTENCE ---- */
+function saveState() {
+  try {
+    const toSave = {
+      players: state.players,
+      round: state.round,
+      history: state.history,
+      consecutiveWins: state.consecutiveWins,
+      consecutiveLosses: state.consecutiveLosses,
+      usedDareIndices: state.usedDareIndices,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch (e) {}
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.players) || parsed.players.length < 2) return null;
+    if (!Array.isArray(parsed.history) || parsed.history.length === 0) return null;
+    return parsed;
+  } catch (e) { return null; }
+}
+
+function clearSavedState() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+}
+
+/* ---- INTRO ---- */
+function renderIntroButtons() {
+  const container = document.getElementById('introButtons');
+  container.innerHTML = '';
+  const saved = loadSavedState();
+  if (saved) {
+    const resumeBtn = document.createElement('button');
+    resumeBtn.textContent = `Continue · Round ${saved.round}`;
+    resumeBtn.onclick = resumeSavedGame;
+    container.appendChild(resumeBtn);
+    const newBtn = document.createElement('button');
+    newBtn.className = 'secondary';
+    newBtn.textContent = 'New game';
+    newBtn.onclick = startSetup;
+    container.appendChild(newBtn);
+  } else {
+    const startBtn = document.createElement('button');
+    startBtn.textContent = "Let's go";
+    startBtn.onclick = startSetup;
+    container.appendChild(startBtn);
+  }
+}
+
+function resumeSavedGame() {
+  audio.resume();
+  const saved = loadSavedState();
+  if (!saved) { startSetup(); return; }
+  state.players = saved.players.map(p => ({ name: p.name, score: p.score || 0 }));
+  state.round = saved.round || 1;
+  state.history = saved.history || [];
+  state.consecutiveWins = saved.consecutiveWins || {};
+  state.consecutiveLosses = saved.consecutiveLosses || {};
+  state.usedDareIndices = saved.usedDareIndices || [];
+  showScoreboard();
+}
+
+function startSetup() {
+  audio.resume();
+  clearSavedState();
+  if (state.players.length < 2) {
+    state.players = Array.from({length: 5}, () => ({ name: '', score: 0 }));
+  } else {
+    state.players = state.players.map(p => ({ name: p.name || '', score: 0 }));
+  }
+  state.round = 1;
+  state.history = [];
+  state.consecutiveWins = {};
+  state.consecutiveLosses = {};
+  state.usedDareIndices = [];
+  renderPlayers();
+  go('names');
+}
+
+/* ---- NAMES ---- */
+function renderPlayers() {
+  const list = document.getElementById('playerList');
+  list.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = i + 1;
+    row.appendChild(num);
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = `Player ${i + 1}`;
+    input.value = p.name;
+    input.maxLength = 16;
+    input.autocomplete = 'off';
+    input.addEventListener('input', e => { state.players[i].name = e.target.value; });
+    row.appendChild(input);
+
+    if (state.players.length > 2) {
+      const btn = document.createElement('button');
+      btn.className = 'remove-btn';
+      btn.type = 'button';
+      btn.innerHTML = '&times;';
+      btn.addEventListener('click', () => {
+        state.players.splice(i, 1);
+        renderPlayers();
+      });
+      row.appendChild(btn);
+    }
+
+    list.appendChild(row);
+  });
+  document.getElementById('addBtn').style.display = state.players.length >= 6 ? 'none' : '';
+}
+
+function addPlayer() {
+  if (state.players.length < 6) {
+    state.players.push({ name: '', score: 0 });
+    renderPlayers();
+  }
+}
+
+function confirmNames() {
+  const filled = state.players
+    .map(p => ({ name: (p.name || '').trim(), score: 0 }))
+    .filter(p => p.name);
+  if (filled.length < 2) {
+    alert('Need at least 2 players. Come on.');
+    return;
+  }
+  if (filled.length > 6) {
+    alert('Max 6 players. Pick your real friends.');
+    return;
+  }
+  state.players = filled;
+  state.round = 1;
+  state.history = [];
+  state.consecutiveWins = {};
+  state.consecutiveLosses = {};
+  startRound();
+}
+
+/* ---- ROUNDS ---- */
+function startRound() {
+  state.guesses = [];
+  state.guessIndex = 0;
+  state.realAge = null;
+  document.getElementById('roundBadge').textContent = `Round ${state.round}`;
+  go('target');
+}
+
+function targetFound() {
+  state.guessIndex = 0;
+  state.guesses = [];
+  showGuessScreen();
+}
+
+function showGuessScreen() {
+  go('guess');
+  const player = state.players[state.guessIndex];
+  document.getElementById('guesserName').textContent = player.name;
+
+  const input = document.getElementById('guessInput');
+  input.value = '';
+  input.classList.remove('shake');
+
+  const dots = document.getElementById('progressDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < state.players.length; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    if (i < state.guessIndex) dot.classList.add('done');
+    else if (i === state.guessIndex) dot.classList.add('current');
+    dots.appendChild(dot);
+  }
+
+  setTimeout(() => input.focus({ preventScroll: true }), 450);
+}
+
+function submitGuess() {
+  const input = document.getElementById('guessInput');
+  const age = parseInt(input.value, 10);
+  if (isNaN(age) || age < 1 || age > 120) { shake(input); return; }
+  state.guesses.push({ playerIndex: state.guessIndex, age });
+  state.guessIndex++;
+  if (state.guessIndex >= state.players.length) {
+    showApproachScreen();
+  } else {
+    showGuessScreen();
+  }
+}
+
+function showApproachScreen() {
+  state.approacher = Math.floor(Math.random() * state.players.length);
+  document.getElementById('approachName').textContent = state.players[state.approacher].name;
+  go('approach');
+}
+
+function showRealAgeScreen() {
+  const input = document.getElementById('realAgeInput');
+  input.value = '';
+  input.classList.remove('shake');
+  go('realAge');
+  setTimeout(() => input.focus({ preventScroll: true }), 450);
+}
+
+function submitRealAge() {
+  const input = document.getElementById('realAgeInput');
+  const age = parseInt(input.value, 10);
+  if (isNaN(age) || age < 1 || age > 120) { shake(input); return; }
+  state.realAge = age;
+  scoreRound();
+  saveState();
+  showAgedSplash();
+}
+
+function showAgedSplash() {
+  go('agedSplash');
+  audio.resume();
+  audio.drumroll();
+  vibrate([60, 40, 60, 40, 200]);
+  setTimeout(() => showReveal(), 1700);
+}
+
+/* ---- SCORING + ACHIEVEMENTS ---- */
+function pickDare() {
+  if (state.usedDareIndices.length >= DARES.length) state.usedDareIndices = [];
+  let idx;
+  do { idx = Math.floor(Math.random() * DARES.length); }
+  while (state.usedDareIndices.includes(idx));
+  state.usedDareIndices.push(idx);
+  return DARES[idx];
+}
+
+function scoreRound() {
+  const diffs = state.guesses.map(g => ({
+    ...g,
+    diff: Math.abs(g.age - state.realAge),
+  }));
+  const minDiff = Math.min(...diffs.map(d => d.diff));
+  const maxDiff = Math.max(...diffs.map(d => d.diff));
+  const winners = diffs.filter(d => d.diff === minDiff);
+  const losers = diffs.filter(d => d.diff === maxDiff);
+  const points = minDiff === 0 ? 5 : 3;
+  for (const w of winners) state.players[w.playerIndex].score += points;
+
+  state.lastDiffs = diffs.sort((a, b) => a.diff - b.diff || a.age - b.age);
+  state.minDiff = minDiff;
+  state.lastWinners = winners.length;
+  state.lastPoints = points;
+
+  // Detect achievements (per-guess)
+  const achievements = [];
+  const hadBullseyeBefore = state.history.some(h => h.allGuesses.some(g => g.diff === 0));
+  diffs.forEach(d => {
+    const name = state.players[d.playerIndex].name;
+    if (d.diff === 0) {
+      achievements.push({ type: 'BULLSEYE', emoji: '🎯', title: 'BULLSEYE', player: name });
+      if (!hadBullseyeBefore) {
+        achievements.push({ type: 'FIRST_BLOOD', emoji: '✨', title: 'FIRST BLOOD', player: name, subtitle: 'first bullseye of the night' });
+      }
+    } else if (d.diff === 1) {
+      achievements.push({ type: 'HEARTBREAK', emoji: '💔', title: 'HEARTBREAK', player: name, subtitle: 'off by one' });
+    } else if (d.diff >= 50) {
+      achievements.push({ type: 'WAY_OFF', emoji: '🚀', title: 'WAY OFF', player: name, subtitle: `off by ${d.diff}` });
+    } else if (d.diff >= 30) {
+      achievements.push({ type: 'OOF', emoji: '💀', title: 'OOF', player: name, subtitle: `off by ${d.diff}` });
+    }
+  });
+
+  // Streaks (only if not all tied)
+  const allTied = minDiff === maxDiff;
+  if (!allTied) {
+    diffs.forEach(d => {
+      const name = state.players[d.playerIndex].name;
+      const isWinner = d.diff === minDiff;
+      const isLoser = d.diff === maxDiff;
+      if (isWinner) {
+        state.consecutiveWins[name] = (state.consecutiveWins[name] || 0) + 1;
+        state.consecutiveLosses[name] = 0;
+        if (state.consecutiveWins[name] === 3) {
+          achievements.push({ type: 'HOT_STREAK', emoji: '🔥', title: 'HOT STREAK', player: name, subtitle: '3 wins in a row' });
+        } else if (state.consecutiveWins[name] >= 5) {
+          achievements.push({ type: 'HOT_STREAK', emoji: '🔥', title: 'STILL ON FIRE', player: name, subtitle: `${state.consecutiveWins[name]} in a row` });
+        }
+      } else if (isLoser) {
+        state.consecutiveLosses[name] = (state.consecutiveLosses[name] || 0) + 1;
+        state.consecutiveWins[name] = 0;
+        if (state.consecutiveLosses[name] === 3) {
+          achievements.push({ type: 'COLD_STREAK', emoji: '❄️', title: 'COLD STREAK', player: name, subtitle: '3 losses in a row' });
+        }
+      } else {
+        state.consecutiveWins[name] = 0;
+        state.consecutiveLosses[name] = 0;
+      }
+    });
+  }
+
+  state.pendingAchievements = achievements;
+
+  // Pick a dare for the round-loser(s) if there's a clear loser
+  if (!allTied) {
+    const loserNames = losers.map(l => state.players[l.playerIndex].name);
+    state.pendingDare = { names: loserNames, ...pickDare() };
+  } else {
+    state.pendingDare = null;
+  }
+
+  // Persist round
+  state.history.push({
+    round: state.round,
+    realAge: state.realAge,
+    winners: winners.map(w => ({
+      name: state.players[w.playerIndex].name,
+      age: w.age,
+      diff: w.diff,
+    })),
+    worst: losers.map(l => ({
+      name: state.players[l.playerIndex].name,
+      age: l.age,
+      diff: l.diff,
+    })),
+    allGuesses: diffs.map(d => ({
+      name: state.players[d.playerIndex].name,
+      age: d.age,
+      diff: d.diff,
+    })),
+  });
+}
+
+/* ---- REVEAL ---- */
+function diffText(diff) {
+  if (diff === 0) return 'BULLSEYE';
+  if (diff === 1) return '1 year off';
+  return `${diff} years off`;
+}
+
+function showReveal() {
+  document.getElementById('realAgeNum').textContent = state.realAge;
+
+  const list = document.getElementById('guessesList');
+  list.innerHTML = '';
+  state.lastDiffs.forEach((d, i) => {
+    const row = document.createElement('div');
+    row.className = 'guess-row';
+    if (d.diff === state.minDiff) row.classList.add('winner');
+    row.style.animationDelay = (0.3 + i * 0.08) + 's';
+    const name = state.players[d.playerIndex].name;
+    const crown = d.diff === state.minDiff ? '👑 ' : '';
+    row.innerHTML = `
+      <div class="name">${crown}${escapeHtml(name)}</div>
+      <div class="info">
+        <span>guessed ${d.age}</span>
+        <span class="diff">${diffText(d.diff)}</span>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+
+  const toast = document.getElementById('pointsToast');
+  if (state.minDiff === 0) {
+    toast.textContent = state.lastWinners > 1
+      ? `🔥 ${state.lastWinners} people nailed it — ${state.lastPoints} points each`
+      : `🔥 Nailed it — ${state.lastPoints} points`;
+  } else {
+    toast.textContent = state.lastWinners > 1
+      ? `It's a tie · ${state.lastWinners} winners get ${state.lastPoints} points each`
+      : `Winner gets ${state.lastPoints} points`;
+  }
+
+  go('reveal');
+
+  // Sound + confetti based on outcome
+  if (state.minDiff === 0) {
+    setTimeout(() => { audio.ding(); fireConfetti(120); vibrate([30, 50, 30, 50, 200]); }, 350);
+  } else if (state.minDiff >= 15) {
+    setTimeout(() => audio.sadTrombone(), 400);
+  }
+
+  // Achievement toasts (after age pop)
+  if (state.pendingAchievements && state.pendingAchievements.length) {
+    setTimeout(() => displayAchievements(state.pendingAchievements), 700);
+  }
+}
+
+function afterReveal() {
+  audio.click();
+  if (state.pendingDare) {
+    showDareCard();
+  } else {
+    showScoreboard();
+  }
+}
+
+/* ---- DARE CARD ---- */
+function showDareCard() {
+  const d = state.pendingDare;
+  if (!d) { showScoreboard(); return; }
+  document.getElementById('dareTargetName').textContent = d.names.join(' & ');
+  document.getElementById('dareEmoji').textContent = d.emoji;
+  document.getElementById('dareText').textContent = d.text;
+  go('dareCard');
+  vibrate([40, 30, 40]);
+}
+
+function dareDone() {
+  audio.click();
+  state.pendingDare = null;
+  saveState();
+  showScoreboard();
+}
+
+/* ---- SCOREBOARD ---- */
+function showScoreboard() {
+  document.getElementById('roundInfo').textContent = `After round ${state.round}`;
+
+  const sorted = state.players.map((p, idx) => ({ ...p, idx })).sort((a, b) => b.score - a.score);
+  const list = document.getElementById('scoresList');
+  list.innerHTML = '';
+
+  let displayRank = 1;
+  let prevScore = null;
+  sorted.forEach((p, i) => {
+    if (prevScore !== null && p.score < prevScore) displayRank = i + 1;
+    prevScore = p.score;
+
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    if (displayRank === 1) row.classList.add('first');
+    row.style.animationDelay = (i * 0.08) + 's';
+
+    const medal =
+      displayRank === 1 ? '🏆' :
+      displayRank === 2 ? '🥈' :
+      displayRank === 3 ? '🥉' :
+      `${displayRank}.`;
+
+    const wins = state.consecutiveWins[p.name] || 0;
+    const losses = state.consecutiveLosses[p.name] || 0;
+    let streakHtml = '';
+    if (wins >= 2) streakHtml = `<span class="streak">🔥×${wins}</span>`;
+    else if (losses >= 2) streakHtml = `<span class="streak">❄️×${losses}</span>`;
+
+    row.innerHTML = `
+      <div class="rank">${medal}</div>
+      <div class="name">${escapeHtml(p.name)}${streakHtml}</div>
+      <div class="pts">${p.score}<small>pt</small></div>
+    `;
+    list.appendChild(row);
+  });
+
+  go('scoreboard');
+}
+
+function nextRound() {
+  audio.click();
+  state.round++;
+  saveState();
+  startRound();
+}
+
+/* ---- HALL OF SHAME ---- */
+function getPlayerStats() {
+  return state.players.map((p, idx) => {
+    let totalDiff = 0, count = 0, bullseyes = 0;
+    let biggestMiss = -1, biggestMissAge = null, biggestMissReal = null;
+    state.history.forEach(h => {
+      h.allGuesses.forEach(g => {
+        if (g.name === p.name) {
+          totalDiff += g.diff;
+          count++;
+          if (g.diff === 0) bullseyes++;
+          if (g.diff > biggestMiss) {
+            biggestMiss = g.diff;
+            biggestMissAge = g.age;
+            biggestMissReal = h.realAge;
+          }
+        }
+      });
+    });
+    return {
+      ...p, idx,
+      avgMiss: count > 0 ? totalDiff / count : 0,
+      bullseyes,
+      biggestMiss: biggestMiss < 0 ? 0 : biggestMiss,
+      biggestMissAge, biggestMissReal,
+      roundsPlayed: count,
+    };
+  });
+}
+
+function shameRoast(loser, allTied) {
+  if (allTied > 1) return 'Misery loves company.';
+  if (loser.score === 0) return 'Zero. Points. Not even one.';
+  if (loser.biggestMiss >= 30) return 'An eye exam might help.';
+  if (loser.biggestMiss >= 20) return 'Generously imaginative with the math.';
+  const roasts = [
+    'Carried by vibes alone.',
+    'Bringing the average down since round one.',
+    'Tried their best (allegedly).',
+    'Confidence is not the same as accuracy.',
+    'Has a future in literally anything else.',
+    'A consistent disappointment.',
+  ];
+  return roasts[(loser.score + loser.biggestMiss) % roasts.length];
+}
+
+function showHallOfShame() {
+  const list = document.getElementById('shameList');
+  list.innerHTML = '';
+
+  if (state.history.length === 0) {
+    list.innerHTML = `
+      <div class="empty">
+        <div class="emoji">👻</div>
+        <div>No shame yet.<br>Play a round, monster.</div>
+      </div>
+    `;
+    go('hallOfShame');
+    return;
+  }
+
+  const stats = getPlayerStats();
+  const sorted = [...stats].sort((a, b) => a.score - b.score || b.biggestMiss - a.biggestMiss);
+  const lowestScore = sorted[0].score;
+  const losers = sorted.filter(p => p.score === lowestScore);
+
+  const hero = document.createElement('div');
+  hero.className = 'shame-hero';
+  const loserNames = losers.map(l => escapeHtml(l.name)).join(' & ');
+  const showMiss = losers.length === 1 && losers[0].biggestMiss > 0;
+  const missText = showMiss
+    ? `Worst guess: ${losers[0].biggestMiss} years off (said ${losers[0].biggestMissAge}, was ${losers[0].biggestMissReal})`
+    : '';
+  const roast = shameRoast(losers[0], losers.length);
+
+  hero.innerHTML = `
+    <div class="skull-big">💀</div>
+    <div class="label">${losers.length > 1 ? "Tonight's biggest L's" : "Tonight's biggest L"}</div>
+    <div class="name">${loserNames}</div>
+    <div class="score">${lowestScore}<small> pt</small></div>
+    ${missText ? `<div class="miss">${missText}</div>` : ''}
+    <div class="roast">"${roast}"</div>
+  `;
+  list.appendChild(hero);
+
+  const rest = sorted.slice(losers.length);
+  if (rest.length > 0) {
+    const restLabel = document.createElement('div');
+    restLabel.className = 'rest-label';
+    restLabel.textContent = 'And the rest';
+    list.appendChild(restLabel);
+    rest.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'shame-row';
+      row.style.animationDelay = (0.1 + i * 0.06) + 's';
+      const rank = stats.length - i;
+      const missPill = p.biggestMiss > 0
+        ? `<span class="miss-pill">worst: ${p.biggestMiss}y off</span>`
+        : '';
+      row.innerHTML = `
+        <div class="rank">#${rank}</div>
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="stats">
+          ${missPill}
+          <span class="pts">${p.score}</span>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  go('hallOfShame');
+}
+
+/* ---- GAME STATS ---- */
+function askEndGame() {
+  if (state.history.length === 0) { alert('Play at least one round first.'); return; }
+  showGameStats();
+}
+
+function namesOf(arr) { return arr.map(p => escapeHtml(p.name)).join(' & '); }
+
+function showGameStats() {
+  const stats = getPlayerStats();
+  document.getElementById('totalRounds').textContent = `${state.history.length} round${state.history.length === 1 ? '' : 's'} played`;
+
+  const list = document.getElementById('statsList');
+  list.innerHTML = '';
+
+  const maxScore = Math.max(...stats.map(s => s.score));
+  const champions = stats.filter(s => s.score === maxScore);
+
+  const champCard = document.createElement('div');
+  champCard.className = 'champion-card';
+  champCard.innerHTML = `
+    <div class="trophy">🏆</div>
+    <div class="label">${champions.length > 1 ? 'Co-champions' : 'Champion of the night'}</div>
+    <div class="name">${namesOf(champions)}</div>
+    <div class="score">${maxScore} pts</div>
+  `;
+  list.appendChild(champCard);
+
+  const playersWithRounds = stats.filter(s => s.roundsPlayed > 0);
+  if (playersWithRounds.length > 0) {
+    const minAvg = Math.min(...playersWithRounds.map(s => s.avgMiss));
+    const bestGuessers = playersWithRounds.filter(s => s.avgMiss === minAvg);
+    list.appendChild(buildStatCard('🎯', 'Sharpest eye', namesOf(bestGuessers), `avg ${minAvg.toFixed(1)} years off`, 0.1));
+
+    const maxAvg = Math.max(...playersWithRounds.map(s => s.avgMiss));
+    if (maxAvg > minAvg) {
+      const worstGuessers = playersWithRounds.filter(s => s.avgMiss === maxAvg);
+      list.appendChild(buildStatCard('🫥', 'Foggiest eye', namesOf(worstGuessers), `avg ${maxAvg.toFixed(1)} years off`, 0.18));
+    }
+  }
+
+  const maxBullseyes = Math.max(...stats.map(s => s.bullseyes));
+  if (maxBullseyes > 0) {
+    const kings = stats.filter(s => s.bullseyes === maxBullseyes);
+    list.appendChild(buildStatCard('🎰', 'Most bullseyes', namesOf(kings), `${maxBullseyes} exact ${maxBullseyes === 1 ? 'guess' : 'guesses'}`, 0.26));
+  }
+
+  const maxMiss = Math.max(...stats.map(s => s.biggestMiss));
+  if (maxMiss > 0) {
+    const missers = stats.filter(s => s.biggestMiss === maxMiss);
+    const m = missers[0];
+    const detail = missers.length === 1
+      ? `${maxMiss} years off · said ${m.biggestMissAge}, was ${m.biggestMissReal}`
+      : `${maxMiss} years off`;
+    list.appendChild(buildStatCard('💥', 'Biggest single L', namesOf(missers), detail, 0.34));
+  }
+
+  const totalBullseyes = stats.reduce((sum, s) => sum + s.bullseyes, 0);
+  if (totalBullseyes > 0) {
+    list.appendChild(buildStatCard('✨', 'Group bullseyes', `${totalBullseyes} total`, 'across all rounds', 0.42));
+  }
+
+  go('gameStats');
+}
+
+function buildStatCard(icon, catLabel, winnerName, detail, delay) {
+  const card = document.createElement('div');
+  card.className = 'stat-card';
+  card.style.animationDelay = delay + 's';
+  card.innerHTML = `
+    <div class="icon">${icon}</div>
+    <div class="body">
+      <div class="cat-label">${catLabel}</div>
+      <div class="winner-name">${winnerName}</div>
+      <div class="detail">${detail}</div>
+    </div>
+  `;
+  return card;
+}
+
+function newGameFromStats() {
+  audio.click();
+  clearSavedState();
+  state.players = [];
+  state.round = 1;
+  state.history = [];
+  state.guesses = [];
+  state.guessIndex = 0;
+  state.consecutiveWins = {};
+  state.consecutiveLosses = {};
+  state.usedDareIndices = [];
+  state.pendingDare = null;
+  state.pendingAchievements = [];
+  renderIntroButtons();
+  go('intro');
+}
+
+function askNewGame() {
+  if (confirm('You sure? All scores and the Hall of Shame will be wiped.')) {
+    newGameFromStats();
+  }
+}
+
+/* ---- PWA SETUP ---- */
+function setupPWA() {
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a0a4a"/><stop offset="100%" stop-color="#2d0454"/></linearGradient><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff3ec9"/><stop offset="100%" stop-color="#00f0ff"/></linearGradient></defs><rect width="512" height="512" rx="100" fill="url(#bg)"/><text x="256" y="372" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="380" font-weight="900" fill="url(#fg)">A</text></svg>`;
+  const iconUri = 'data:image/svg+xml;utf8,' + encodeURIComponent(iconSvg);
+
+  const manifest = {
+    name: 'Age Against the Machine',
+    short_name: 'AatM',
+    description: "Guess strangers' ages with friends. Lose dignity together.",
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#0e0530',
+    theme_color: '#0e0530',
+    orientation: 'portrait',
+    icons: [
+      { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+      { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+    ],
+  };
+
+  try {
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch(e) {}
+
+  const iconLink = document.createElement('link');
+  iconLink.rel = 'apple-touch-icon';
+  iconLink.href = iconUri;
+  document.head.appendChild(iconLink);
+
+  const fav = document.createElement('link');
+  fav.rel = 'icon';
+  fav.type = 'image/svg+xml';
+  fav.href = iconUri;
+  document.head.appendChild(fav);
+}
+
+/* ---- ENTER KEY HANDLERS ---- */
+document.getElementById('guessInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); submitGuess(); }
+});
+document.getElementById('realAgeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); submitRealAge(); }
+});
+
+['guessInput', 'realAgeInput'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    el.value = el.value.replace(/[^0-9]/g, '').slice(0, 3);
+  });
+});
+
+/* ---- MUTE BUTTON ---- */
+document.getElementById('muteBtn').addEventListener('click', () => {
+  audio.toggle();
+  if (!audio.muted) audio.click();
+});
+
+/* Init audio on first user interaction */
+function initAudioOnce() {
+  audio.init();
+  audio.resume();
+  document.removeEventListener('touchstart', initAudioOnce);
+  document.removeEventListener('click', initAudioOnce);
+}
+document.addEventListener('touchstart', initAudioOnce, { once: true, passive: true });
+document.addEventListener('click', initAudioOnce, { once: true });
+
+/* ---- BOOT ---- */
+audio.loadMuted();
+setupPWA();
+renderIntroButtons();
+</script>
+</body>
+</html>
